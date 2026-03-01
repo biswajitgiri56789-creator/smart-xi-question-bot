@@ -1,30 +1,33 @@
-name: Auto Exam Question Post
+name: Telegram Question Bot
 
 on:
   schedule:
-    - cron: '0 * * * *'   # Every 1 hour
+    - cron: '0 * * * *'   # প্রতি ১ ঘন্টা পর পর
   workflow_dispatch:
 
 jobs:
-  build:
+  post-question:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Setup Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.10'
-
-      - name: Run Generator
-        run: python generator.py
-
-      - name: Commit Used Questions
+      - name: Send Question to Telegram
         run: |
-          git config --global user.name "github-actions"
-          git config --global user.email "actions@github.com"
-          git add used_questions.json
-          git commit -m "Update used questions" || echo "No changes"
-          git push
+          QUESTIONS=(
+          "📘 MCQ:\nভারতের রাজধানী কোনটি?\nA) Mumbai\nB) Delhi\nC) Kolkata\nD) Chennai\n\n✅ উত্তর: Delhi"
+
+          "✍ Short Question:\nবাংলার নবজাগরণ কী?"
+
+          "📝 Long Question:\nমৌর্য সাম্রাজ্যের উত্থান ও পতনের কারণ আলোচনা করো।"
+
+          "📘 MCQ:\nভারতের প্রথম রাষ্ট্রপতি কে ছিলেন?\nA) Rajendra Prasad\nB) Gandhi\nC) Nehru\nD) Patel\n\n✅ উত্তর: Rajendra Prasad"
+          )
+
+          RANDOM_INDEX=$((RANDOM % ${#QUESTIONS[@]}))
+          MESSAGE=${QUESTIONS[$RANDOM_INDEX]}
+
+          curl -X POST "https://api.telegram.org/bot${{ secrets.BOT_TOKEN }}/sendMessage" \
+          -d chat_id="${{ secrets.CHAT_ID }}" \
+          -d text="$MESSAGE"
